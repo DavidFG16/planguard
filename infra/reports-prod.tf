@@ -18,7 +18,7 @@ locals {
 # ------------------------------------------------------------- S3 (exports)
 
 resource "aws_s3_bucket" "reports_prod_exports" {
-  bucket = "acme-${local.reports_prod_name}-exports-${local.name_suffix}"
+  bucket = "acme-${local.reports_prod_name}-export-${local.name_suffix}"
 
   tags = merge(local.reports_prod_tags, {
     Name = "${local.reports_prod_name}-exports"
