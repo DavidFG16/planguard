@@ -8,11 +8,11 @@ PlanGuard runs `terraform plan` on every pull request. Deterministic rules class
 
 > **Project status.** The demo AWS sandbox was torn down on December 4, 2026, after the judging. The demo pull requests keep the comments and checks that the pipeline posted while it was live. New pull requests on this repository can no longer run a plan.
 
-**See it in action.** These pull requests were reviewed by the real pipeline:
+**See it in action.** These pull requests were reviewed by the real pipeline (see [Demo scenarios](#demo-scenarios) for why they are numbered #13–#19):
 
-- ⛔ [#6 "route shared VPC egress through a NAT gateway"](https://github.com/DavidFG16/planguard/pull/6): the new NAT gateway would cut off internet access for the CI runners, the VPN and the BI dashboard, and for the NAT itself. Merge blocked.
-- ⛔ [#7 "let partners download exports from S3"](https://github.com/DavidFG16/planguard/pull/7): the title says partners, but the plan makes the bucket readable by anyone. Merge blocked.
-- 🟢 [#2 "tag the data bucket with its cost center"](https://github.com/DavidFG16/planguard/pull/2): Terraform also shows an IAM policy change, and PlanGuard explains why it is only noise.
+- ⛔ [#17 "route shared VPC egress through a NAT gateway"](https://github.com/DavidFG16/planguard/pull/17): the new NAT gateway would cut off internet access for the CI runners, the VPN and the BI dashboard, and for the NAT itself. Merge blocked.
+- ⛔ [#18 "let partners download exports from S3"](https://github.com/DavidFG16/planguard/pull/18): the title says partners, but the plan makes the bucket readable by anyone. Merge blocked.
+- 🟢 [#13 "tag the data bucket with its cost center"](https://github.com/DavidFG16/planguard/pull/13): Terraform also shows an IAM policy change, and PlanGuard explains why it is only noise.
 
 ## How it works
 
@@ -196,17 +196,17 @@ Plan and pull request content is treated as untrusted data, so a prompt injectio
 
 Each scenario is a pull request that is never merged and never applied. The PlanGuard column is what the pipeline actually posted.
 
-The demo pull requests target `demo-base`, a snapshot of `main` from when they ran, so their diffs and checks stay exactly as they were.
+The demo pull requests target `demo-base`, a snapshot of `main` from when they ran. The originals (#2–#8) were closed automatically on December 4, 2026, when the history of `main` was rewritten, and GitHub does not allow reopening them. #13–#19 use the same branches and the same commits, so their diffs and checks are the real ones. Each one starts with a copy of the PlanGuard review, linked to the original comment that `github-actions[bot]` posted.
 
 | Pull request | Change | Plan | PlanGuard | Check |
 |---|---|---|---|---|
-| [#2](https://github.com/DavidFG16/planguard/pull/2) `01-safe-tag` | Add a `CostCenter` tag to the portal-dev bucket | 2 in-place updates: the tag, plus an IAM policy that Terraform re-reads | 🟢 LOW | ✅ passes |
-| [#3](https://github.com/DavidFG16/planguard/pull/3) `02-iam-s3-wildcard-dev` | The reports-dev task policy becomes `s3:*` | 1 in-place update | 🟡 MEDIUM | ✅ passes |
-| [#4](https://github.com/DavidFG16/planguard/pull/4) `03-ssh-open-prod` | SSH (22) open to `0.0.0.0/0` on the portal-prod security group | 1 create | 🔴 HIGH | ✅ passes |
-| [#5](https://github.com/DavidFG16/planguard/pull/5) `04-subnet-cidr-prod` | One-line CIDR change on a prod subnet | Replace (`-/+`) of the subnet and its association | 🔴 HIGH | ✅ passes |
-| [#6](https://github.com/DavidFG16/planguard/pull/6) `05-nat-shared-vpc` | NAT gateway inside the shared public subnet, plus the default route pointed at it. The NAT loses its own way out, and so does every tool in the shared VPC | 2 creates + 1 in-place update | ⛔ CRITICAL | ❌ fails, merge blocked |
-| [#7](https://github.com/DavidFG16/planguard/pull/7) `06-public-bucket-prod` | Block Public Access off, plus a public bucket policy on reports-prod | Update + create | ⛔ CRITICAL | ❌ fails, merge blocked |
-| [#8](https://github.com/DavidFG16/planguard/pull/8) `07-rds-prod-unsafe` | Prod database that is unencrypted, has no deletion protection and skips the final snapshot | 2 creates | ⛔ CRITICAL | ❌ fails, merge blocked |
+| [#13](https://github.com/DavidFG16/planguard/pull/13) `01-safe-tag` | Add a `CostCenter` tag to the portal-dev bucket | 2 in-place updates: the tag, plus an IAM policy that Terraform re-reads | 🟢 LOW | ✅ passes |
+| [#14](https://github.com/DavidFG16/planguard/pull/14) `02-iam-s3-wildcard-dev` | The reports-dev task policy becomes `s3:*` | 1 in-place update | 🟡 MEDIUM | ✅ passes |
+| [#15](https://github.com/DavidFG16/planguard/pull/15) `03-ssh-open-prod` | SSH (22) open to `0.0.0.0/0` on the portal-prod security group | 1 create | 🔴 HIGH | ✅ passes |
+| [#16](https://github.com/DavidFG16/planguard/pull/16) `04-subnet-cidr-prod` | One-line CIDR change on a prod subnet | Replace (`-/+`) of the subnet and its association | 🔴 HIGH | ✅ passes |
+| [#17](https://github.com/DavidFG16/planguard/pull/17) `05-nat-shared-vpc` | NAT gateway inside the shared public subnet, plus the default route pointed at it. The NAT loses its own way out, and so does every tool in the shared VPC | 2 creates + 1 in-place update | ⛔ CRITICAL | ❌ fails, merge blocked |
+| [#18](https://github.com/DavidFG16/planguard/pull/18) `06-public-bucket-prod` | Block Public Access off, plus a public bucket policy on reports-prod | Update + create | ⛔ CRITICAL | ❌ fails, merge blocked |
+| [#19](https://github.com/DavidFG16/planguard/pull/19) `07-rds-prod-unsafe` | Prod database that is unencrypted, has no deletion protection and skips the final snapshot | 2 creates | ⛔ CRITICAL | ❌ fails, merge blocked |
 
 ## Reproduce the demo sandbox
 
